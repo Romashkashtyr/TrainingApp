@@ -45,6 +45,8 @@ interface MainComponent {
 
     fun inject(fragment: SettingsFragment)
 
+    fun inject(fragment: com.example.main.ui.playlist.PlaylistFragment)
+
     companion object {
         private var instance: MainComponent? = null
 

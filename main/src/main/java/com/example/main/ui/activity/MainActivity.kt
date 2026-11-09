@@ -29,6 +29,9 @@ import com.example.main.databinding.NavHeaderMainBinding
 import com.example.main.di.MainComponent
 import com.example.main.di.modules.MainPresenterFactory
 import com.example.main.service.StepsCounterService
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import android.widget.Toast
 import com.example.main.structures.DashboardItem
 import com.example.main.ui.OnAddWaterClicked
 import com.example.main.ui.OnFavoritesTrainingClick
@@ -64,6 +67,15 @@ class MainActivity : BaseActivity(), MainView, OnAddWaterClicked,
         mainPresenterFactory.createMainPresenter()
     }
     private lateinit var binding: ActivityMainBinding
+
+    private val errorReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == StepsCounterService.ACTION_ERROR) {
+                val message = intent.getStringExtra(StepsCounterService.EXTRA_ERROR_MESSAGE)
+                Toast.makeText(this@MainActivity, "Ошибка сервиса шагов: $message", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
 
     private val items = mutableListOf(
@@ -106,6 +118,18 @@ class MainActivity : BaseActivity(), MainView, OnAddWaterClicked,
         initSensor()
         checkRuntimePermission()
         restoringSteps()
+
+        val filter = IntentFilter(StepsCounterService.ACTION_ERROR)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(errorReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(errorReceiver, filter)
+        }
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(errorReceiver)
+        super.onDestroy()
     }
 
 
@@ -215,6 +239,16 @@ class MainActivity : BaseActivity(), MainView, OnAddWaterClicked,
         )
     }
 
+    private fun onPlaylistsClick() {
+        binding.dashboardRecyclerView.visibility = View.GONE
+        binding.mainFragmentContainer.visibility = View.VISIBLE
+
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.mainFragmentContainer, com.example.main.ui.playlist.PlaylistFragment.newInstance())
+            .addToBackStack(null)
+            .commit()
+    }
+
 
     private fun checkRuntimePermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -298,6 +332,7 @@ class MainActivity : BaseActivity(), MainView, OnAddWaterClicked,
             R.id.nav_steps -> onStepsClick()
             R.id.nav_water -> onWaterItemClick()
             R.id.nav_history -> onWorkoutClick()
+            R.id.nav_playlists -> onPlaylistsClick()
             R.id.nav_settings -> openSettings()
             R.id.nav_logout -> showLogoutDialog()
         }

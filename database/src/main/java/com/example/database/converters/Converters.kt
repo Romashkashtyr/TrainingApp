@@ -42,6 +42,18 @@ class Converters {
         } ?: emptyList()
     }
 
+    @TypeConverter
+    fun fromStringList(list: List<String>?): String {
+        return json.encodeToString(list ?: emptyList<String>())
+    }
+
+    @TypeConverter
+    fun toStringList(jsonString: String?): List<String> {
+        return jsonString?.let {
+            json.decodeFromString<List<String>>(it)
+        } ?: emptyList()
+    }
+
 
 
 

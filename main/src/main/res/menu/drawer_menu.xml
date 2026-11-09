@@ -29,6 +29,10 @@
                 android:id="@+id/nav_history"
                 android:icon="@drawable/baseline_play_arrow_24"
                 android:title="История занятий" />
+            <item
+                android:id="@+id/nav_playlists"
+                android:icon="@drawable/baseline_play_arrow_24"
+                android:title="Мои плейлисты" />
         </menu>
     </item>
 

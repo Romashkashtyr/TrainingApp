@@ -16,7 +16,8 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class WorkoutRunningPresenter @Inject constructor(
-    private val getWorkoutUseCase: GetWorkoutUseCase
+    private val getWorkoutUseCase: GetWorkoutUseCase,
+    private val playlistRepository: com.example.main.domain.repository.PlaylistRepository
 ): BaseFragmentPresenter<WorkoutRunningView>()  {
 
     private var workout: List<WorkoutExercise> = emptyList()
@@ -27,38 +28,55 @@ class WorkoutRunningPresenter @Inject constructor(
 
     fun loadWorkout(type: WorkoutType, level: WorkoutLevel) {
         launch {
-
             try {
                 val result = getWorkoutUseCase(
                     type = type,
                     level = level
                 )
+                setupWorkout(result)
+            } catch (e: Exception) {
+                handleError(e)
+            }
+        }
+    }
 
-                workout = result
-
-                Log.d(
-                    "WorkoutDebug",
-                    "LOADED WORKOUT: ${workout.map { "${it.exerciseId}:${it.exerciseName}" }}"
-                )
-
-                currentExerciseIndex = 0
-
-                onMainThread {
-                    if (workout.isEmpty()) {
-                        viewState.showError(
-                            "В тренировке нет упражнений"
-                        )
-                        return@onMainThread
-                    }
-                    showCurrentExercise()
+    fun loadPlaylist(id: Long) {
+        launch {
+            try {
+                val playlist = playlistRepository.getPlaylistById(id)
+                if (playlist != null) {
+                    setupWorkout(playlist.exercises)
+                } else {
+                    handleError(Exception("Плейлист не найден"))
                 }
             } catch (e: Exception) {
-                onMainThread {
-                    viewState.showError(
-                        e.message
-                            ?: "Не удалось загрузить тренировку"
-                    )
+                handleError(e)
+            }
+        }
+    }
+
+    fun loadPlaylist(exercises: List<WorkoutExercise>) {
+        setupWorkout(exercises)
+    }
+
+    private fun setupWorkout(exercises: List<WorkoutExercise>) {
+        workout = exercises
+        currentExerciseIndex = 0
+        launch {
+            onMainThread {
+                if (workout.isEmpty()) {
+                    viewState.showError("В тренировке нет упражнений")
+                    return@onMainThread
                 }
+                showCurrentExercise()
+            }
+        }
+    }
+
+    private fun handleError(e: Exception) {
+        launch {
+            onMainThread {
+                viewState.showError(e.message ?: "Не удалось загрузить тренировку")
             }
         }
     }

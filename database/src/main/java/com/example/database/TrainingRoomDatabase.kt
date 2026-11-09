@@ -13,6 +13,7 @@ import com.example.database.models.dao.WorkoutDao
 import com.example.database.models.main_modules.StepsDb
 import com.example.database.models.main_modules.WorkoutHistoryDb
 import com.example.database.models.main_modules.water.WaterDb
+import com.example.database.models.main_modules.PlaylistDb
 import com.example.database.models.training_modules.ExerciseDbo
 import com.example.database.models.training_modules.FavoriteExerciseDbo
 import com.example.database.models.training_modules.PrimaryMusclesDbo
@@ -25,8 +26,9 @@ import com.example.database.models.training_modules.PrimaryMusclesDbo
         FavoriteExerciseDbo::class,
         StepsDb::class,
         WaterDb::class,
-        WorkoutHistoryDb::class
-    ], version = 7,
+        WorkoutHistoryDb::class,
+        PlaylistDb::class
+    ], version = 8,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

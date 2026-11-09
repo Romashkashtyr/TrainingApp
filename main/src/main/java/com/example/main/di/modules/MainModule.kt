@@ -43,6 +43,10 @@ interface MainModule {
     @Singleton
     fun bindWorkoutRepository(impl: WorkoutRepositoryImpl): WorkoutRepository
 
+    @Binds
+    @Singleton
+    fun bindPlaylistRepository(impl: com.example.main.data.repository.PlaylistRepositoryImpl): com.example.main.domain.repository.PlaylistRepository
+
     companion object {
         @Provides
         @Singleton

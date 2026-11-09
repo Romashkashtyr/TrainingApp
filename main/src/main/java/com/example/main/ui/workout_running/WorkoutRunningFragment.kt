@@ -35,6 +35,7 @@ class WorkoutRunningFragment: BaseFragment(), WorkoutRunningView {
 
     private lateinit var level: WorkoutLevel
     private lateinit var type: WorkoutType
+    private var playlistId: Long = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -50,6 +51,7 @@ class WorkoutRunningFragment: BaseFragment(), WorkoutRunningView {
             requireArguments().getString(ARG_TYPE) ?: WorkoutType.FULL_BODY.name
         )
 
+        playlistId = requireArguments().getLong(ARG_PLAYLIST_ID, -1L)
     }
 
     override fun onCreateView(
@@ -79,7 +81,11 @@ class WorkoutRunningFragment: BaseFragment(), WorkoutRunningView {
 
         binding.nextButton.setOnClickListener { presenter.nextExercise() }
 
-        presenter.loadWorkout(type = type, level = level)
+        if (playlistId != -1L) {
+            presenter.loadPlaylist(playlistId)
+        } else {
+            presenter.loadWorkout(type = type, level = level)
+        }
     }
 
 
@@ -142,6 +148,9 @@ class WorkoutRunningFragment: BaseFragment(), WorkoutRunningView {
         private const val ARG_TYPE =
             "workout_type"
 
+        private const val ARG_PLAYLIST_ID =
+            "playlist_id"
+
         fun newInstance(level: WorkoutLevel, type: WorkoutType): WorkoutRunningFragment {
 
             return WorkoutRunningFragment().apply {
@@ -151,6 +160,14 @@ class WorkoutRunningFragment: BaseFragment(), WorkoutRunningView {
                     putString(ARG_LEVEL, level.name)
 
                     putString(ARG_TYPE, type.name)
+                }
+            }
+        }
+
+        fun newInstance(playlistId: Long): WorkoutRunningFragment {
+            return WorkoutRunningFragment().apply {
+                arguments = Bundle().apply {
+                    putLong(ARG_PLAYLIST_ID, playlistId)
                 }
             }
         }

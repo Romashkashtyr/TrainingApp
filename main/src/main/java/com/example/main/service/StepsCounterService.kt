@@ -48,22 +48,24 @@ class StepsCounterService : Service(), SensorEventListener {
 
     override fun onCreate() {
         super.onCreate()
-        createNotificationChannel()
+        try {
+            createNotificationChannel()
 
-        startForeground(
-            1,
-            createNotification()
-        )
+            startForeground(
+                1,
+                createNotification()
+            )
 
-        initSensor()
-        restoreInitialSteps()
-
-       // startForegroundService()
+            initSensor()
+            restoreInitialSteps()
+        } catch (e: Exception) {
+            sendErrorBroadcast(e.message ?: "Unknown error during service creation")
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-
         if (stepSensor == null) {
+            sendErrorBroadcast("Step sensor not found on this device")
             stopSelf()
             return START_NOT_STICKY
         }
@@ -75,6 +77,14 @@ class StepsCounterService : Service(), SensorEventListener {
         sensorManager.unregisterListener(this)
         serviceScope.cancel()
         super.onDestroy()
+    }
+
+    private fun sendErrorBroadcast(message: String) {
+        val intent = Intent(ACTION_ERROR).apply {
+            putExtra(EXTRA_ERROR_MESSAGE, message)
+            setPackage(packageName)
+        }
+        sendBroadcast(intent)
     }
 
     private fun restoreInitialSteps() {
@@ -196,6 +206,8 @@ class StepsCounterService : Service(), SensorEventListener {
         fun getIntentService(fromContext: Context) = Intent(fromContext, StepsCounterService::class.java)
 
         private const val CHANNEL_ID = "step_counter_channel"
+        const val ACTION_ERROR = "com.example.main.service.ACTION_ERROR"
+        const val EXTRA_ERROR_MESSAGE = "extra_error_message"
     }
 
 }
