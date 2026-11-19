@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.main.databinding.ItemPlaylistBinding
-import com.example.main.domain.repository.Playlist
+import com.example.core.models.Playlist
 
 class PlaylistAdapter(
     private val onClick: (Playlist) -> Unit

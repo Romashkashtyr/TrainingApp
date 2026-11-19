@@ -2,6 +2,7 @@ package com.example.database.models.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import com.example.database.models.main_modules.PlaylistDb
 import com.example.database.models.main_modules.WorkoutHistoryDb
 import kotlinx.coroutines.flow.Flow
 
@@ -12,11 +13,14 @@ interface WorkoutDao {
     fun observeHistory(): Flow<List<WorkoutHistoryDb>>
 
     @androidx.room.Insert
-    suspend fun insertPlaylist(playlist: com.example.database.models.main_modules.PlaylistDb)
+    suspend fun insertPlaylist(playlist: PlaylistDb)
 
     @Query("SELECT * FROM playlists")
-    fun observePlaylists(): Flow<List<com.example.database.models.main_modules.PlaylistDb>>
+    fun observePlaylists(): Flow<List<PlaylistDb>>
 
     @Query("SELECT * FROM playlists WHERE id = :id")
-    suspend fun getPlaylistById(id: Long): com.example.database.models.main_modules.PlaylistDb?
+    suspend fun getPlaylistById(id: Long): PlaylistDb?
+
+    @androidx.room.Update
+    suspend fun updatePlaylist(playlist: PlaylistDb)
 }

@@ -14,4 +14,6 @@ interface TrainingsView : BaseView {
     fun stopLoading()
 
     fun showExercises(exercises: List<FullExercise>)
+
+    fun showPlaylistSelection(playlists: List<com.example.core.models.Playlist>, exercise: FullExercise)
 }

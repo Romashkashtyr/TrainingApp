@@ -71,13 +71,30 @@
             android:layout_height="24dp"/>
 
 
-        <ImageView
-            android:id="@+id/favorite_icon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="end"
-            android:contentDescription="Favorite icon"
-            android:src="@drawable/baseline_favorite_24" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end"
+            android:layout_marginTop="8dp">
+
+            <ImageView
+                android:id="@+id/add_to_playlist"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="16dp"
+                android:contentDescription="Add to playlist"
+                android:src="@drawable/ic_add_24"
+                app:tint="?attr/colorPrimary" />
+
+            <ImageView
+                android:id="@+id/favorite_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="Favorite icon"
+                android:src="@drawable/baseline_favorite_24" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

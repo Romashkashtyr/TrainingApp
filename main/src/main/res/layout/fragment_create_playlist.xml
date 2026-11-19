@@ -11,7 +11,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@color/primary_color"
         app:layout_constraintTop_toTopOf="parent"
-        app:navigationIcon="@drawable/ic_back_24"
+        app:navigationIcon="@drawable/outline_arrow_back_24"
         app:title="Новый плейлист"
         app:titleTextColor="@color/white" />
 

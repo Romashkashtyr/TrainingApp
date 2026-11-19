@@ -9,7 +9,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.core.base.BaseFragment
 import com.example.main.databinding.FragmentPlaylistBinding
 import com.example.main.di.MainComponent
-import com.example.main.domain.repository.Playlist
+import com.example.core.models.Playlist
+import androidx.appcompat.app.AlertDialog
+import android.widget.EditText
 import moxy.ktx.moxyPresenter
 import javax.inject.Inject
 import javax.inject.Provider
@@ -63,8 +65,26 @@ class PlaylistFragment : BaseFragment(), PlaylistView {
         binding.recyclerView.adapter = adapter
 
         binding.addPlaylistFab.setOnClickListener {
-            // TODO: Navigate to exercise selection for new playlist
+            showCreatePlaylistDialog()
         }
+    }
+
+    private fun showCreatePlaylistDialog() {
+        val editText = EditText(requireContext()).apply {
+            hint = getString(R.string.playlist_name_hint)
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.create_playlist)
+            .setView(editText)
+            .setPositiveButton(android.R.string.ok) { dialog, _ ->
+                val name = editText.text.toString()
+                if (name.isNotBlank()) {
+                    presenter.createPlaylist(name)
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     override fun showPlaylists(playlists: List<Playlist>) {

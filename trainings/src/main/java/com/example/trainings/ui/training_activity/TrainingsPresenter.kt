@@ -5,7 +5,9 @@ import com.example.core.base.BasePresenter
 import com.example.trainings.data.response.FullExercise
 import com.example.trainings.domain.usecases.GetCombineDataAndImageTrainings
 import com.example.trainings.domain.usecases.ToggleFavoriteUseCase
+import com.example.core.repository.PlaylistRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import moxy.InjectViewState
 import javax.inject.Inject
@@ -14,6 +16,7 @@ import javax.inject.Inject
 class TrainingsPresenter @Inject constructor(
     private val useCase: GetCombineDataAndImageTrainings,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
+    private val playlistRepository: PlaylistRepository,
 ) : BasePresenter<TrainingsView>() {
 
     private var allExercises = emptyList<FullExercise>()
@@ -78,11 +81,10 @@ class TrainingsPresenter @Inject constructor(
     }
 
     fun updateExercise(id: String, isFavorite: Boolean) {
-        val exercise = allExercises.find { it.id == id } ?: return
-        val updatedExercise = exercise.copy(isFavorite = isFavorite)
-        allExercises.map {
-            if (it.id == id) updatedExercise else it
+        allExercises = allExercises.map {
+            if (it.id == id) it.copy(isFavorite = isFavorite) else it
         }
+        applyFilter()
     }
 
     fun onFavoriteClicked(exercise: FullExercise) {
@@ -99,6 +101,38 @@ class TrainingsPresenter @Inject constructor(
                 onMainThread {
                     viewState.showToast(e.message ?: "Error")
                 }
+            }
+        }
+    }
+
+    fun onAddToPlaylistClicked(exercise: FullExercise) {
+        launch {
+            try {
+                val playlists = playlistRepository.observePlaylists().first()
+                if (playlists.isEmpty()) {
+                    onMainThread {
+                        viewState.showToast(com.example.trainings.R.string.no_playlists_found)
+                    }
+                } else {
+                    onMainThread {
+                        viewState.showPlaylistSelection(playlists, exercise)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("TrainingsPresenter", "Error loading playlists", e)
+            }
+        }
+    }
+
+    fun addExerciseToPlaylist(playlistId: Long, exerciseId: String) {
+        launch {
+            try {
+                playlistRepository.addExerciseToPlaylist(playlistId, exerciseId)
+                onMainThread {
+                    viewState.showToast(com.example.trainings.R.string.exercise_added_to_playlist)
+                }
+            } catch (e: Exception) {
+                Log.e("TrainingsPresenter", "Error adding exercise to playlist", e)
             }
         }
     }

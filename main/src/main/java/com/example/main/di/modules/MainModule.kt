@@ -45,7 +45,7 @@ interface MainModule {
 
     @Binds
     @Singleton
-    fun bindPlaylistRepository(impl: com.example.main.data.repository.PlaylistRepositoryImpl): com.example.main.domain.repository.PlaylistRepository
+    fun bindPlaylistRepository(impl: com.example.database.repository.PlaylistRepositoryImpl): com.example.core.repository.PlaylistRepository
 
     companion object {
         @Provides

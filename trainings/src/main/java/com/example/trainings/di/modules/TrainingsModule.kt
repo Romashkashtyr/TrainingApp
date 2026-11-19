@@ -1,5 +1,6 @@
 package com.example.trainings.di.modules
 
+import com.example.core.repository.PlaylistRepository
 import com.example.trainings.ui.training_activity.TrainingsPresenter
 import com.example.trainings.domain.usecases.GetCombineDataAndImageTrainings
 import com.example.trainings.domain.usecases.GetExerciseByIdUseCase
@@ -19,9 +20,10 @@ class TrainingsModule {
     @Provides
     fun provideTrainingPresenterFactory(
         getCombineDataAndImageTrainings: GetCombineDataAndImageTrainings,
-        toggleFavoriteUseCase: ToggleFavoriteUseCase
+        toggleFavoriteUseCase: ToggleFavoriteUseCase,
+        playlistRepository: PlaylistRepository
     ): TrainingsPresenter {
-        return TrainingsPresenter(getCombineDataAndImageTrainings, toggleFavoriteUseCase)
+        return TrainingsPresenter(getCombineDataAndImageTrainings, toggleFavoriteUseCase, playlistRepository)
     }
 
     @Provides

@@ -1,17 +1,16 @@
-package com.example.main.data.repository
+package com.example.database.repository
 
 import com.example.core.ExerciseInfo
+import com.example.core.models.Playlist
+import com.example.core.models.WorkoutExercise
 import com.example.core.providers.ExercisesProvider
+import com.example.core.repository.PlaylistRepository
 import com.example.database.TrainingRoomDatabase
 import com.example.database.models.main_modules.PlaylistDb
-import com.example.main.data.entitieModules.WorkoutExercise
-import com.example.main.domain.repository.Playlist
-import com.example.main.domain.repository.PlaylistRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,6 +41,16 @@ class PlaylistRepositoryImpl @Inject constructor(
         return database.workoutDao().getPlaylistById(id)?.let { mapToDomain(it, allExercises) }
     }
 
+    override suspend fun addExerciseToPlaylist(playlistId: Long, exerciseId: String) {
+        val playlist = database.workoutDao().getPlaylistById(playlistId) ?: return
+        if (playlist.exerciseIds.contains(exerciseId)) return
+
+        val updatedIds = playlist.exerciseIds.toMutableList().apply {
+            add(exerciseId)
+        }
+        database.workoutDao().updatePlaylist(playlist.copy(exerciseIds = updatedIds))
+    }
+
     private fun mapToDomain(db: PlaylistDb, allExercises: List<ExerciseInfo>): Playlist {
         val playlistExercises = db.exerciseIds.mapNotNull { id ->
             allExercises.find { it.id == id }?.let {
@@ -50,7 +59,7 @@ class PlaylistRepositoryImpl @Inject constructor(
                     exerciseName = it.name,
                     description = it.description,
                     imageUrl = it.imageUrl,
-                    durationSeconds = 30 // Default duration
+                    durationSeconds = 30
                 )
             }
         }

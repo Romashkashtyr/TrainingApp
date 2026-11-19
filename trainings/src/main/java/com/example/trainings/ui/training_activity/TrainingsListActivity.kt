@@ -6,11 +6,14 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.core.base.BaseActivity
+import com.example.core.models.Playlist
 import com.example.core.navigation.RouterHolder.router
 import com.example.core.navigation.Screen
+import com.example.trainings.R
 import com.example.trainings.data.response.FullExercise
 import com.example.trainings.databinding.ActivityTrainingsListBinding
 import com.example.trainings.di.TrainingComponent
@@ -74,8 +77,26 @@ class TrainingsListActivity : BaseActivity(), TrainingsView, ExerciseDetailFragm
             },
             onFavoriteClick = { exercise ->
                 presenter.onFavoriteClicked(exercise)
+            },
+            onAddToPlaylistClick = { exercise ->
+                presenter.onAddToPlaylistClicked(exercise)
             }
         )
+    }
+
+    override fun showPlaylistSelection(
+        playlists: List<Playlist>,
+        exercise: FullExercise
+    ) {
+        val names = playlists.map { it.name }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.select_playlist)
+            .setItems(names) { _, which ->
+                val selectedPlaylist = playlists[which]
+                presenter.addExerciseToPlaylist(selectedPlaylist.id, exercise.id)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun openDetailFragment(id: String) {

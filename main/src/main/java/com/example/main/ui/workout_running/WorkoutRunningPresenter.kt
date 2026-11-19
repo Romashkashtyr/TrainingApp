@@ -3,6 +3,8 @@ package com.example.main.ui.workout_running
 import android.os.CountDownTimer
 import android.util.Log
 import com.example.core.base.BaseFragmentPresenter
+import com.example.core.repository.PlaylistRepository
+import com.example.core.models.WorkoutExercise as CoreWorkoutExercise
 import com.example.main.data.entitieModules.WorkoutExercise
 import com.example.main.data.entitieModules.WorkoutLevel
 import com.example.main.data.entitieModules.WorkoutType
@@ -17,7 +19,7 @@ import javax.inject.Inject
 
 class WorkoutRunningPresenter @Inject constructor(
     private val getWorkoutUseCase: GetWorkoutUseCase,
-    private val playlistRepository: com.example.main.domain.repository.PlaylistRepository
+    private val playlistRepository: PlaylistRepository
 ): BaseFragmentPresenter<WorkoutRunningView>()  {
 
     private var workout: List<WorkoutExercise> = emptyList()
@@ -45,7 +47,16 @@ class WorkoutRunningPresenter @Inject constructor(
             try {
                 val playlist = playlistRepository.getPlaylistById(id)
                 if (playlist != null) {
-                    setupWorkout(playlist.exercises)
+                    val mappedExercises = playlist.exercises.map { coreEx ->
+                        WorkoutExercise(
+                            exerciseId = coreEx.exerciseId,
+                            exerciseName = coreEx.exerciseName,
+                            imageUrl = coreEx.imageUrl,
+                            durationSeconds = coreEx.durationSeconds,
+                            description = ""
+                        )
+                    }
+                    setupWorkout(mappedExercises)
                 } else {
                     handleError(Exception("Плейлист не найден"))
                 }

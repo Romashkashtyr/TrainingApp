@@ -20,6 +20,7 @@ import com.example.trainings.databinding.ItemTrainingBinding
 class TrainingAdapter(
     private val onDetailClick: (FullExercise) -> Unit,
     private val onFavoriteClick: (FullExercise) -> Unit,
+    private val onAddToPlaylistClick: (FullExercise) -> Unit,
 ) : ListAdapter<FullExercise, TrainingAdapter.TrainingViewHolder>(DiffCallback()) {
 
     private var fullList = listOf<FullExercise>()
@@ -47,6 +48,10 @@ class TrainingAdapter(
 
             binding.favoriteIcon.setOnClickListener {
                 onFavoriteClick(item)
+            }
+
+            binding.addToPlaylist.setOnClickListener {
+                onAddToPlaylistClick(item)
             }
 
 

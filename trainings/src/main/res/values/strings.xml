@@ -61,6 +61,10 @@
     <string name="error">Ошибка</string>
     <string name="remove_from_favorite">Удалить из избранного</string>
     <string name="add_to_favorite">Добавить в избранное</string>
+    <string name="add_to_playlist">Добавить в плейлист</string>
+    <string name="select_playlist">Выберите плейлист</string>
+    <string name="exercise_added_to_playlist">Упражнение добавлено в плейлист</string>
+    <string name="no_playlists_found">Плейлисты не найдены. Создайте плейлист в разделе \"Мои плейлисты\"</string>
 
 
 </resources>

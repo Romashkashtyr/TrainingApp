@@ -1,7 +1,7 @@
 package com.example.main.ui.playlist
 
 import com.example.core.base.BaseView
-import com.example.main.domain.repository.Playlist
+import com.example.core.models.Playlist
 import moxy.viewstate.strategy.alias.AddToEndSingle
 
 interface PlaylistView : BaseView {

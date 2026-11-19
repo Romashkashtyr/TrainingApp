@@ -1,7 +1,7 @@
 package com.example.main.domain.usecase
 
-import com.example.main.data.entitieModules.WorkoutExercise
-import com.example.main.domain.repository.PlaylistRepository
+import com.example.core.models.WorkoutExercise
+import com.example.core.repository.PlaylistRepository
 import javax.inject.Inject
 
 class CreatePlaylistUseCase @Inject constructor(
