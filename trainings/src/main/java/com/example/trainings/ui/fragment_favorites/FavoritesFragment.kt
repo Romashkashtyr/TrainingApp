@@ -15,6 +15,8 @@ import com.example.trainings.di.TrainingComponent
 import com.example.trainings.di.modules.FavoritesFactory
 import com.example.trainings.ui.fragment_detail_training.ExerciseDetailFragment
 import com.example.trainings.ui.rc_view_training.TrainingAdapter
+import com.example.core.models.Playlist
+import androidx.appcompat.app.AlertDialog
 import moxy.ktx.moxyPresenter
 import javax.inject.Inject
 
@@ -82,6 +84,9 @@ class FavoritesFragment : BaseFragment(), FavoritesView, ExerciseDetailFragment.
             },
             onFavoriteClick = { exercise ->
                 presenter.toggleFavorite(exercise)
+            },
+            onAddToPlaylistClick = { exercise ->
+                presenter.onAddToPlaylistClicked(exercise)
             }
         )
 
@@ -93,6 +98,18 @@ class FavoritesFragment : BaseFragment(), FavoritesView, ExerciseDetailFragment.
     override fun showExercises(exercises: List<FullExercise>) {
         adapter.updateList(exercises)
         binding.favoritesRecycler.scrollToPosition(0)
+    }
+
+    override fun showPlaylistSelection(playlists: List<Playlist>, exercise: FullExercise) {
+        val names = playlists.map { it.name }.toTypedArray()
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.select_playlist)
+            .setItems(names) { _, which ->
+                val selectedPlaylist = playlists[which]
+                presenter.addExerciseToPlaylist(selectedPlaylist.id, exercise.id)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     override fun showLoading() {
