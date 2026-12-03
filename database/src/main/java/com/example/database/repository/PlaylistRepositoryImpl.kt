@@ -11,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.mapLatest
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -27,12 +28,10 @@ class PlaylistRepositoryImpl @Inject constructor(
         database.workoutDao().insertPlaylist(playlistDb)
     }
 
-    override fun observePlaylists(): Flow<List<Playlist>> {
-        return database.workoutDao().observePlaylists().flatMapLatest { list ->
-            flow {
-                val allExercises = exercisesProvider.getExercises()
-                emit(list.map { db -> mapToDomain(db, allExercises) })
-            }
+    override suspend fun observePlaylists(): Flow<List<Playlist>> {
+        val allExercises = exercisesProvider.getExercises()
+        return database.workoutDao().observePlaylists().mapLatest {
+            it.map { db -> mapToDomain(db, allExercises) }
         }
     }
 

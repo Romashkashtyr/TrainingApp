@@ -3,8 +3,10 @@ package com.example.main.ui.playlist
 import com.example.core.base.BasePresenter
 import com.example.main.domain.usecase.CreatePlaylistUseCase
 import com.example.main.domain.usecase.ObservePlaylistsUseCase
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import moxy.InjectViewState
 import javax.inject.Inject
 
@@ -22,7 +24,7 @@ class PlaylistPresenter @Inject constructor(
     private fun loadPlaylists() {
         launch {
             observePlaylistsUseCase().collect { playlists ->
-                onMainThread {
+                withContext(Dispatchers.Main.immediate) {
                     if (playlists.isEmpty()) {
                         viewState.showEmptyState()
                     } else {

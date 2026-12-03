@@ -12,7 +12,7 @@ class GetCombineDataAndImageTrainings @Inject constructor(
 
     suspend operator fun invoke(): List<FullExercise> {
         val exercises = repository.loadExercises()
-        val favoriteIds = repository.getFavoriteIds() // Получаем все ID разом
+        val favoriteIds = repository.getFavoriteIds()
         return exercises.map { 
             it.toFullExercise(
                 image = repository.getExerciseImageUrl(id = it.id), 
