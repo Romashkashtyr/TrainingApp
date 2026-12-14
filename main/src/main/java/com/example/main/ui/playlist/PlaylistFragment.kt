@@ -40,9 +40,8 @@ class PlaylistFragment : BaseFragment(), PlaylistView {
             .commit()
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    init {
         MainComponent.getMainInstance().inject(this)
-        super.onCreate(savedInstanceState)
     }
 
     override fun onCreateView(

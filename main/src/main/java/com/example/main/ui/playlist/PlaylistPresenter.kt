@@ -3,6 +3,7 @@ package com.example.main.ui.playlist
 import com.example.core.base.BasePresenter
 import com.example.main.domain.usecase.CreatePlaylistUseCase
 import com.example.main.domain.usecase.ObservePlaylistsUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -17,14 +18,13 @@ class PlaylistPresenter @Inject constructor(
 ) : BasePresenter<PlaylistView>() {
 
     override fun onFirstViewAttach() {
-        super.onFirstViewAttach()
         loadPlaylists()
     }
 
     private fun loadPlaylists() {
         launch {
             observePlaylistsUseCase().collect { playlists ->
-                withContext(Dispatchers.Main.immediate) {
+                onMainThread {
                     if (playlists.isEmpty()) {
                         viewState.showEmptyState()
                     } else {
@@ -39,6 +39,8 @@ class PlaylistPresenter @Inject constructor(
         launch {
             try {
                 createPlaylistUseCase(name, emptyList())
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 onMainThread {
                     viewState.showToast(e.message ?: "Error creating playlist")

@@ -31,7 +31,9 @@ class PlaylistRepositoryImpl @Inject constructor(
     override suspend fun observePlaylists(): Flow<List<Playlist>> {
         val allExercises = exercisesProvider.getExercises()
         return database.workoutDao().observePlaylists().mapLatest {
-            it.map { db -> mapToDomain(db, allExercises) }
+            it.map { db ->
+                mapToDomain(db, allExercises)
+            }
         }
     }
 

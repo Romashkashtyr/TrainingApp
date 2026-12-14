@@ -32,7 +32,7 @@ class PlaylistAdapter(
         }
     }
 
-    class DiffCallback : DiffUtil.ItemCallback<Playlist>() {
+    private class DiffCallback : DiffUtil.ItemCallback<Playlist>() {
         override fun areItemsTheSame(oldItem: Playlist, newItem: Playlist): Boolean =
             oldItem.id == newItem.id
 
