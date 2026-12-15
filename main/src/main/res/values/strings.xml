@@ -71,4 +71,7 @@
     <string name="today_title">Сегодня</string>
     <string name="create_playlist">Создать плейлист</string>
     <string name="playlist_name_hint">Введите название плейлиста</string>
+    <string name="delete_playlist">Удалить плейлист</string>
+    <string name="delete_playlist_message">Вы уверены, что хотите удалить плейлист %1$s?</string>
+    <string name="delete">Удалить</string>
 </resources>

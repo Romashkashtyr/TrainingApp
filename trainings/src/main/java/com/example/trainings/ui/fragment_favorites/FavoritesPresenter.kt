@@ -1,7 +1,7 @@
 package com.example.trainings.ui.fragment_favorites
 
 import com.example.core.base.BasePresenter
-import com.example.trainings.data.response.FullExercise
+import com.example.core.models.FullExercise
 import com.example.trainings.domain.usecases.ObserveFavoriteExercisesUseCase
 import com.example.trainings.domain.usecases.ToggleFavoriteUseCase
 import com.example.core.repository.PlaylistRepository
@@ -58,12 +58,9 @@ class FavoritesPresenter @Inject constructor(
         val filtered = if (query.isBlank()) {
             allExercises
         } else {
-            allExercises.filter {
-                if (it.name != null) {
-                    it.name.contains(query, ignoreCase = true)
-                } else {
-                    it.description?.contains(query, ignoreCase = true) ?: false
-                }
+            allExercises.filter { exercise ->
+                exercise.name?.contains(query, ignoreCase = true) == true ||
+                exercise.description?.contains(query, ignoreCase = true) == true
             }
         }
         viewState.showExercises(filtered)

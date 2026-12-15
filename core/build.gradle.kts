@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.jetbrains.kotlin.android)
+    kotlin("plugin.serialization")
     kotlin("kapt")
 }
 
@@ -48,12 +49,10 @@ android {
 }
 
 dependencies {
-
-
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
+    api(libs.kotlinx.serialization.json)
 
     implementation(libs.moxy)
     implementation(libs.moxy.androidx)
@@ -80,14 +79,8 @@ dependencies {
     implementation(libs.converter.gson)
 
     //OKHttp
-    val okhttpVersion = "4.12.0"
     implementation(libs.logging.interceptor)
 
-
-
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

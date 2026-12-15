@@ -13,8 +13,8 @@ import com.bumptech.glide.load.model.GlideUrl
 import com.bumptech.glide.load.model.LazyHeaders
 import com.example.core.BuildConfig
 import com.example.core.extensions.loadExerciseImage
+import com.example.core.models.FullExercise
 import com.example.trainings.R
-import com.example.trainings.data.response.FullExercise
 import com.example.trainings.databinding.ItemTrainingBinding
 
 class TrainingAdapter(
@@ -23,6 +23,7 @@ class TrainingAdapter(
     private val onAddToPlaylistClick: (FullExercise) -> Unit,
 ) : ListAdapter<FullExercise, TrainingAdapter.TrainingViewHolder>(DiffCallback()) {
 
+    private val addedItems = mutableSetOf<String>()
     private var fullList = listOf<FullExercise>()
 
     private var expandedItems = mutableSetOf<String>()
@@ -50,18 +51,24 @@ class TrainingAdapter(
                 onFavoriteClick(item)
             }
 
+            val isAdded = addedItems.contains(item.id)
+            binding.addToPlaylist.setImageResource(
+                if (isAdded) R.drawable.ic_check_24 else R.drawable.ic_add_24
+            )
+
             binding.addToPlaylist.setOnClickListener {
                 onAddToPlaylistClick(item)
             }
 
+            val imageUrl = item.imageUrl ?: ""
 
             Glide.with(binding.root.context)
-                .load(buildGlideUrl(item.imageUrl))
+                .load(buildGlideUrl(imageUrl))
                 .into(binding.exerciseImage)
 
 
             binding.exerciseImage.loadExerciseImage(
-                buildGlideUrl(item.imageUrl),
+                buildGlideUrl(imageUrl),
                 binding.imageProgress
             )
 
@@ -96,6 +103,12 @@ class TrainingAdapter(
             }
         }
 
+        fun updateAddedState(isAdded: Boolean) {
+            binding.addToPlaylist.setImageResource(
+                if (isAdded) R.drawable.ic_check_24 else R.drawable.ic_add_24
+            )
+        }
+
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TrainingViewHolder {
@@ -106,7 +119,21 @@ class TrainingAdapter(
 
 
     override fun onBindViewHolder(holder: TrainingViewHolder, position: Int) {
-        return holder.bind(getItem(position))
+        holder.bind(getItem(position))
+    }
+
+    override fun onBindViewHolder(
+        holder: TrainingViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.contains("ADDED")) {
+            val item = getItem(position)
+            addedItems.add(item.id)
+            holder.updateAddedState(true)
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
     }
 
     fun updateList(newItems: List<FullExercise>) {

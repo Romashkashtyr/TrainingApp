@@ -1,8 +1,8 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.jetbrains.kotlin.android)
+    kotlin("plugin.serialization")
     kotlin("kapt")
-    alias(libs.plugins.kotlinSerialization)
 }
 
 android {

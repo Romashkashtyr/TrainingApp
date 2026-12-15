@@ -28,11 +28,15 @@ class PlaylistRepositoryImpl @Inject constructor(
         database.workoutDao().insertPlaylist(playlistDb)
     }
 
-    override suspend fun observePlaylists(): Flow<List<Playlist>> {
-        val allExercises = exercisesProvider.getExercises()
-        return database.workoutDao().observePlaylists().mapLatest {
-            it.map { db ->
-                mapToDomain(db, allExercises)
+    override fun observePlaylists(): Flow<List<Playlist>> {
+        return flow {
+            val allExercises = exercisesProvider.getExercises()
+            database.workoutDao().observePlaylists().mapLatest {
+                it.map { db ->
+                    mapToDomain(db, allExercises)
+                }
+            }.collect {
+                emit(it)
             }
         }
     }
@@ -50,6 +54,18 @@ class PlaylistRepositoryImpl @Inject constructor(
             add(exerciseId)
         }
         database.workoutDao().updatePlaylist(playlist.copy(exerciseIds = updatedIds))
+    }
+
+    override suspend fun removeExerciseFromPlaylist(playlistId: Long, exerciseId: String) {
+        val playlist = database.workoutDao().getPlaylistById(playlistId) ?: return
+        val updatedIds = playlist.exerciseIds.toMutableList().apply {
+            remove(exerciseId)
+        }
+        database.workoutDao().updatePlaylist(playlist.copy(exerciseIds = updatedIds))
+    }
+
+    override suspend fun deletePlaylist(playlistId: Long) {
+        database.workoutDao().deletePlaylist(playlistId)
     }
 
     private fun mapToDomain(db: PlaylistDb, allExercises: List<ExerciseInfo>): Playlist {

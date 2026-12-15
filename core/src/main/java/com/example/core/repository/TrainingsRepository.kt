@@ -1,9 +1,8 @@
-package com.example.trainings.domain
+package com.example.core.repository
 
-import com.example.trainings.data.response.Exercise
-import com.example.trainings.data.response.FullExercise
+import com.example.core.models.Exercise
+import com.example.core.models.FullExercise
 import kotlinx.coroutines.flow.Flow
-
 
 interface TrainingsRepository {
 
@@ -25,8 +24,5 @@ interface TrainingsRepository {
 
     suspend fun getExerciseById(id: String): FullExercise
 
-//    suspend fun getFavoriteExercises(): List<FullExercise>
-
     fun observeFavoriteExercises(): Flow<List<FullExercise>>
-
 }

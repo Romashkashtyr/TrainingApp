@@ -13,6 +13,6 @@ data class ExerciseDbo(
     @PrimaryKey  val id: String,
     val primaryMuscles: List<PrimaryMusclesDbo>,
     @ColumnInfo("name")  val name: String?,
-    val description: String,
+    val description: String?,
     val isFavorite: Boolean = false
 )

@@ -1,5 +1,8 @@
 package com.example.core
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class ExerciseInfo (
     val id: String,
     val name: String,

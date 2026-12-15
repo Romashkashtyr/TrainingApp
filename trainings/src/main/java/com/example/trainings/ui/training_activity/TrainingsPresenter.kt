@@ -2,7 +2,7 @@ package com.example.trainings.ui.training_activity
 
 import android.util.Log
 import com.example.core.base.BasePresenter
-import com.example.trainings.data.response.FullExercise
+import com.example.core.models.FullExercise
 import com.example.trainings.domain.usecases.GetCombineDataAndImageTrainings
 import com.example.trainings.domain.usecases.ToggleFavoriteUseCase
 import com.example.core.repository.PlaylistRepository
@@ -129,6 +129,7 @@ class TrainingsPresenter @Inject constructor(
             try {
                 playlistRepository.addExerciseToPlaylist(playlistId, exerciseId)
                 onMainThread {
+                    viewState.updateExerciseAddedState(exerciseId)
                     viewState.showToast(com.example.trainings.R.string.exercise_added_to_playlist)
                 }
             } catch (e: Exception) {

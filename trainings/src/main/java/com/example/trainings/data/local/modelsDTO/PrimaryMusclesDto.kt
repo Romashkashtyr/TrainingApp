@@ -7,6 +7,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class PrimaryMusclesDto(
-    @SerializedName("id") override val id: String,
-    @SerializedName("name") override val name: String
-) : PrimaryMusclesInterface
+    @SerializedName("id") val id: String,
+    @SerializedName("name") val name: String
+)

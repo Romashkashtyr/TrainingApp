@@ -8,8 +8,8 @@ import android.view.ViewGroup
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.core.base.BaseFragment
+import com.example.core.models.FullExercise
 import com.example.trainings.R
-import com.example.trainings.data.response.FullExercise
 import com.example.trainings.databinding.FragmentFavoritesBinding
 import com.example.trainings.di.TrainingComponent
 import com.example.trainings.di.modules.FavoritesFactory

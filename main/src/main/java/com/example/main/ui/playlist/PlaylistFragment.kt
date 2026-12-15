@@ -31,13 +31,29 @@ class PlaylistFragment : BaseFragment(), PlaylistView {
 
     private val presenter by moxyPresenter { presenterProvider.get() }
 
-    private val adapter = PlaylistAdapter { playlist ->
-        val workoutRunningFragment = WorkoutRunningFragment.newInstance(playlist.id)
+    private val adapter = PlaylistAdapter(
+        onClick = { playlist ->
+            val workoutRunningFragment = WorkoutRunningFragment.newInstance(playlist.id)
 
-        parentFragmentManager.beginTransaction()
-            .replace(R.id.mainFragmentContainer, workoutRunningFragment)
-            .addToBackStack(null)
-            .commit()
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.mainFragmentContainer, workoutRunningFragment)
+                .addToBackStack(null)
+                .commit()
+        },
+        onDeleteClick = { playlist ->
+            showDeletePlaylistDialog(playlist)
+        }
+    )
+
+    private fun showDeletePlaylistDialog(playlist: Playlist) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.delete_playlist)
+            .setMessage(getString(R.string.delete_playlist_message, playlist.name))
+            .setPositiveButton(R.string.delete) { _, _ ->
+                presenter.deletePlaylist(playlist.id)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     init {

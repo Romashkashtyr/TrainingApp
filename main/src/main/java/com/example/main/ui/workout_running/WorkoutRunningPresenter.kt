@@ -4,25 +4,24 @@ import android.os.CountDownTimer
 import android.util.Log
 import com.example.core.base.BaseFragmentPresenter
 import com.example.core.repository.PlaylistRepository
-import com.example.core.models.WorkoutExercise as CoreWorkoutExercise
+import com.example.core.repository.TrainingsRepository
 import com.example.main.data.entitieModules.WorkoutExercise
 import com.example.main.data.entitieModules.WorkoutLevel
 import com.example.main.data.entitieModules.WorkoutType
-import com.example.main.domain.usecase.GetWorkoutHistoryUseCase
 import com.example.main.domain.usecase.GetWorkoutUseCase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class WorkoutRunningPresenter @Inject constructor(
     private val getWorkoutUseCase: GetWorkoutUseCase,
-    private val playlistRepository: PlaylistRepository
+    private val playlistRepository: PlaylistRepository,
+    private val trainingsRepository: TrainingsRepository,
+    private val removeExerciseFromPlaylistUseCase: com.example.main.domain.usecase.RemoveExerciseFromPlaylistUseCase
 ): BaseFragmentPresenter<WorkoutRunningView>()  {
 
     private var workout: List<WorkoutExercise> = emptyList()
+    private var isPlaylist: Boolean = false
+    private var currentPlaylistId: Long = -1
 
     private var currentExerciseIndex = 0
 
@@ -43,18 +42,33 @@ class WorkoutRunningPresenter @Inject constructor(
     }
 
     fun loadPlaylist(id: Long) {
+        currentPlaylistId = id
+        isPlaylist = true
         launch {
             try {
+                viewState.showLoading()
+                viewState.showRemoveExerciseButton(true)
                 val playlist = playlistRepository.getPlaylistById(id)
                 if (playlist != null) {
                     val mappedExercises = playlist.exercises.map { coreEx ->
-                        WorkoutExercise(
-                            exerciseId = coreEx.exerciseId,
-                            exerciseName = coreEx.exerciseName,
-                            imageUrl = coreEx.imageUrl,
-                            durationSeconds = coreEx.durationSeconds,
-                            description = ""
-                        )
+                        try {
+                            val fullEx = trainingsRepository.getExerciseById(coreEx.exerciseId)
+                            WorkoutExercise(
+                                exerciseId = fullEx.id,
+                                exerciseName = fullEx.name ?: "Unknown",
+                                imageUrl = fullEx.imageUrl ?: "",
+                                durationSeconds = coreEx.durationSeconds,
+                                description = fullEx.description ?: ""
+                            )
+                        } catch (e: Exception) {
+                            WorkoutExercise(
+                                exerciseId = coreEx.exerciseId,
+                                exerciseName = coreEx.exerciseName,
+                                imageUrl = coreEx.imageUrl,
+                                durationSeconds = coreEx.durationSeconds,
+                                description = ""
+                            )
+                        }
                     }
                     setupWorkout(mappedExercises)
                 } else {
@@ -62,6 +76,8 @@ class WorkoutRunningPresenter @Inject constructor(
                 }
             } catch (e: Exception) {
                 handleError(e)
+            } finally {
+                viewState.stopLoading()
             }
         }
     }
@@ -93,11 +109,6 @@ class WorkoutRunningPresenter @Inject constructor(
     }
 
     private fun showCurrentExercise() {
-        Log.d(
-            "WorkoutDebug",
-            "showCurrentExercise: index=$currentExerciseIndex, size=${workout.size}"
-        )
-
         if (currentExerciseIndex >= workout.size) {
             stopTimer()
             viewState.showWorkoutFinished()
@@ -105,17 +116,6 @@ class WorkoutRunningPresenter @Inject constructor(
         }
 
         val exercise = workout[currentExerciseIndex]
-
-        Log.d(
-            "WorkoutDebug",
-            """
-        INDEX = $currentExerciseIndex
-        ID = ${exercise.exerciseId}
-        NAME = ${exercise.exerciseName}
-        IMAGE = ${exercise.imageUrl}
-        DURATION = ${exercise.durationSeconds}
-        """.trimIndent()
-        )
 
         viewState.showExercise(
             exercise = exercise,
@@ -159,10 +159,6 @@ class WorkoutRunningPresenter @Inject constructor(
     }
 
     fun nextExercise() {
-        Log.d(
-            "WorkoutDebug",
-            "nextExercise: index=$currentExerciseIndex, size=${workout.size}"
-        )
         if (workout.isEmpty()) {
             return
         }
@@ -173,6 +169,21 @@ class WorkoutRunningPresenter @Inject constructor(
 
     fun stopWorkout() {
         stopTimer()
+    }
+
+    fun removeCurrentExercise() {
+        if (!isPlaylist || currentPlaylistId == -1L || workout.isEmpty()) return
+        
+        val exerciseToRemove = workout[currentExerciseIndex]
+        launch {
+            try {
+                removeExerciseFromPlaylistUseCase(currentPlaylistId, exerciseToRemove.exerciseId)
+                // Reload playlist to update UI
+                loadPlaylist(currentPlaylistId)
+            } catch (e: Exception) {
+                handleError(e)
+            }
+        }
     }
 
     private fun stopTimer() {

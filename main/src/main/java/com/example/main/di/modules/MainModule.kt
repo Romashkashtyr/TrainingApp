@@ -17,6 +17,7 @@ import com.example.main.ui.water_fragment.WaterFragmentPresenter
 import com.example.main.ui.workout_history_fragment.WorkoutHistoryFragmentPresenter
 import com.example.main.ui.settings.SettingsPresenter
 import com.example.main.ui.workout_running.WorkoutRunningPresenter
+import com.example.core.providers.ExercisesProvider
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -25,35 +26,41 @@ import javax.inject.Provider
 import javax.inject.Singleton
 
 @Module
-interface MainModule {
+class MainModule(private val exercisesProvider: ExercisesProvider) {
 
-    @Binds
+    @Provides
     @Singleton
-    fun bindsMainRepository(impl: MainRepositoryImpl): MainRepository
+    fun provideMainRepository(impl: MainRepositoryImpl): MainRepository = impl
 
-    @Binds
+    @Provides
     @Singleton
-    fun bindStepsRepository(impl: StepsRepositoryImpl): StepsRepository
+    fun provideStepsRepository(impl: StepsRepositoryImpl): StepsRepository = impl
 
-    @Binds
+    @Provides
     @Singleton
-    fun bindWaterRepository(impl: WaterRepositoryImpl): WaterRepository
+    fun provideWaterRepository(impl: WaterRepositoryImpl): WaterRepository = impl
 
-    @Binds
+    @Provides
     @Singleton
-    fun bindWorkoutRepository(impl: WorkoutRepositoryImpl): WorkoutRepository
+    fun provideWorkoutRepository(impl: WorkoutRepositoryImpl): WorkoutRepository = impl
 
-    @Binds
+    @Provides
     @Singleton
-    fun bindPlaylistRepository(impl: com.example.database.repository.PlaylistRepositoryImpl): com.example.core.repository.PlaylistRepository
+    fun providePlaylistRepository(impl: com.example.database.repository.PlaylistRepositoryImpl): com.example.core.repository.PlaylistRepository = impl
 
-    companion object {
-        @Provides
-        @Singleton
-        fun provideTrainingRoomDatabase(): TrainingRoomDatabase {
-            return TrainingRoomDatabase.getInstanceDb()
-        }
+    @Provides
+    @Singleton
+    fun provideTrainingRoomDatabase(): TrainingRoomDatabase {
+        return TrainingRoomDatabase.getInstanceDb()
     }
+
+    @Provides
+    fun provideTrainingsRepository(): com.example.core.repository.TrainingsRepository {
+        return exercisesProvider.getRepository()
+    }
+
+    @Provides
+    fun provideExercisesProvider(): ExercisesProvider = exercisesProvider
 }
 
 @Singleton

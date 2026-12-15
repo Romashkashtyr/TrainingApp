@@ -1,6 +1,6 @@
 package com.example.trainings.domain.usecases
 
-import com.example.trainings.domain.TrainingsRepository
+import com.example.core.repository.TrainingsRepository
 import javax.inject.Inject
 
 class UpdateFavoriteUseCase @Inject constructor(

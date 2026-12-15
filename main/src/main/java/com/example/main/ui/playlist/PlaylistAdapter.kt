@@ -9,7 +9,8 @@ import com.example.main.databinding.ItemPlaylistBinding
 import com.example.core.models.Playlist
 
 class PlaylistAdapter(
-    private val onClick: (Playlist) -> Unit
+    private val onClick: (Playlist) -> Unit,
+    private val onDeleteClick: (Playlist) -> Unit
 ) : ListAdapter<Playlist, PlaylistAdapter.ViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -29,6 +30,7 @@ class PlaylistAdapter(
             binding.playlistName.text = playlist.name
             binding.exerciseCount.text = "Упражнений: ${playlist.exercises.size}"
             binding.root.setOnClickListener { onClick(playlist) }
+            binding.deletePlaylist.setOnClickListener { onDeleteClick(playlist) }
         }
     }
 

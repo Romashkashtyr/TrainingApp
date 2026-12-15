@@ -2,7 +2,7 @@ package com.example.trainings.ui.fragment_favorites
 
 import com.example.core.base.BaseView
 import com.example.core.models.Playlist
-import com.example.trainings.data.response.FullExercise
+import com.example.core.models.FullExercise
 import moxy.viewstate.strategy.alias.AddToEndSingle
 
 interface FavoritesView: BaseView {

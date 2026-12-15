@@ -2,7 +2,7 @@ package com.example.trainings.ui.fragment_detail_training
 
 import android.util.Log
 import com.example.core.base.BaseFragmentPresenter
-import com.example.trainings.data.response.FullExercise
+import com.example.core.models.FullExercise
 import com.example.trainings.domain.usecases.GetExerciseByIdUseCase
 import com.example.trainings.domain.usecases.ToggleFavoriteUseCase
 import com.example.trainings.domain.usecases.UpdateFavoriteUseCase

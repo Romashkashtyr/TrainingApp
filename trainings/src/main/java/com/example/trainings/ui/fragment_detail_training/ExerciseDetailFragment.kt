@@ -10,8 +10,8 @@ import com.bumptech.glide.load.model.LazyHeaders
 import com.example.core.BuildConfig
 import com.example.core.base.BaseFragment
 import com.example.core.extensions.loadExerciseImage
+import com.example.core.models.FullExercise
 import com.example.trainings.R
-import com.example.trainings.data.response.FullExercise
 import com.example.trainings.databinding.DetailExerciseFragmentBinding
 import com.example.trainings.di.TrainingComponent
 import com.example.trainings.di.modules.TrainingDetailFactory
@@ -79,7 +79,7 @@ class ExerciseDetailFragment : BaseFragment(), ExerciseDetailView {
             musclesGroup.text = exercise.primaryMuscles.joinToString { it.name }
 
             exerciseImage.loadExerciseImage(
-                buildGlideUrl(exercise.imageUrl),
+                exercise.imageUrl?.let { buildGlideUrl(it) },
                 binding.imageProgress
             )
 

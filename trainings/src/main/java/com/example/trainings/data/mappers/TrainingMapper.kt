@@ -1,13 +1,12 @@
 package com.example.trainings.data.mappers
 
+import com.example.core.models.Exercise
+import com.example.core.models.FullExercise
+import com.example.core.models.Muscle
 import com.example.database.models.training_modules.ExerciseDbo
 import com.example.database.models.training_modules.FavoriteExerciseDbo
 import com.example.database.models.training_modules.PrimaryMusclesDbo
 import com.example.trainings.data.local.modelsDTO.ExerciseDto
-import com.example.trainings.data.local.modelsDTO.PrimaryMusclesDto
-import com.example.trainings.data.response.Exercise
-import com.example.trainings.data.response.FullExercise
-import com.example.trainings.data.response.PrimaryMuscles
 
 object TrainingMapper {
 
@@ -32,14 +31,8 @@ object TrainingMapper {
     fun ExerciseDto.toExercise(): Exercise {
         return Exercise(
             id = id,
-            primaryMuscles = primaryMuscles.map {
-                PrimaryMuscles(
-                    id = it.id,
-                    name = it.name
-                )
-            },
             name = name,
-            description = description
+            primaryMuscles = primaryMuscles.map { it.name }
         )
     }
 
@@ -60,14 +53,30 @@ object TrainingMapper {
     fun ExerciseDbo.toExercise(): Exercise {
         return Exercise(
             id = id,
-            primaryMuscles = primaryMuscles.map {
-                PrimaryMuscles(
-                    id = it.id,
-                    name = it.name
-                )
-            },
             name = name,
-            description = description
+            primaryMuscles = primaryMuscles.map { it.name }
+        )
+    }
+
+    fun ExerciseDbo.toFullExercise(imageUrl: String, isFavorite: Boolean): FullExercise {
+        return FullExercise(
+            id = id,
+            name = name,
+            description = description,
+            imageUrl = imageUrl,
+            primaryMuscles = primaryMuscles.map { Muscle(it.name) },
+            isFavorite = isFavorite
+        )
+    }
+
+    fun ExerciseDto.toFullExercise(imageUrl: String, isFavorite: Boolean): FullExercise {
+        return FullExercise(
+            id = id,
+            name = name,
+            description = description,
+            imageUrl = imageUrl,
+            primaryMuscles = primaryMuscles.map { Muscle(it.name) },
+            isFavorite = isFavorite
         )
     }
 }

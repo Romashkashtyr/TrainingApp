@@ -81,6 +81,10 @@ class WorkoutRunningFragment: BaseFragment(), WorkoutRunningView {
 
         binding.nextButton.setOnClickListener { presenter.nextExercise() }
 
+        binding.removeExercise.setOnClickListener {
+            presenter.removeCurrentExercise()
+        }
+
         if (playlistId != -1L) {
             presenter.loadPlaylist(playlistId)
         } else {
@@ -129,6 +133,18 @@ class WorkoutRunningFragment: BaseFragment(), WorkoutRunningView {
 
     override fun showError(message: String) {
         Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+    }
+
+    override fun showRemoveExerciseButton(show: Boolean) {
+        binding.removeExercise.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
+    override fun showLoading() {
+        // TODO: Add loading if needed
+    }
+
+    override fun stopLoading() {
+        // TODO: Stop loading if needed
     }
 
     override fun onDestroyView() {

@@ -2,6 +2,7 @@ package com.example.main.ui.playlist
 
 import com.example.core.base.BasePresenter
 import com.example.main.domain.usecase.CreatePlaylistUseCase
+import com.example.main.domain.usecase.DeletePlaylistUseCase
 import com.example.main.domain.usecase.ObservePlaylistsUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +15,8 @@ import javax.inject.Inject
 @InjectViewState
 class PlaylistPresenter @Inject constructor(
     private val observePlaylistsUseCase: ObservePlaylistsUseCase,
-    private val createPlaylistUseCase: CreatePlaylistUseCase
+    private val createPlaylistUseCase: CreatePlaylistUseCase,
+    private val deletePlaylistUseCase: DeletePlaylistUseCase
 ) : BasePresenter<PlaylistView>() {
 
     override fun onFirstViewAttach() {
@@ -44,6 +46,18 @@ class PlaylistPresenter @Inject constructor(
             } catch (e: Exception) {
                 onMainThread {
                     viewState.showToast(e.message ?: "Error creating playlist")
+                }
+            }
+        }
+    }
+
+    fun deletePlaylist(playlistId: Long) {
+        launch {
+            try {
+                deletePlaylistUseCase(playlistId)
+            } catch (e: Exception) {
+                onMainThread {
+                    viewState.showToast(e.message ?: "Error deleting playlist")
                 }
             }
         }

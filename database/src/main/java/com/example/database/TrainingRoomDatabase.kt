@@ -28,7 +28,7 @@ import com.example.database.models.training_modules.PrimaryMusclesDbo
         WaterDb::class,
         WorkoutHistoryDb::class,
         PlaylistDb::class
-    ], version = 8,
+    ], version = 9,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

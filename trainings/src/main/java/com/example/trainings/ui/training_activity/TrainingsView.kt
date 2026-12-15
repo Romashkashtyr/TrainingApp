@@ -1,7 +1,7 @@
 package com.example.trainings.ui.training_activity
 
 import com.example.core.base.BaseView
-import com.example.trainings.data.response.FullExercise
+import com.example.core.models.FullExercise
 import moxy.viewstate.strategy.AddToEndSingleStrategy
 import moxy.viewstate.strategy.StateStrategyType
 
@@ -16,4 +16,6 @@ interface TrainingsView : BaseView {
     fun showExercises(exercises: List<FullExercise>)
 
     fun showPlaylistSelection(playlists: List<com.example.core.models.Playlist>, exercise: FullExercise)
+
+    fun updateExerciseAddedState(exerciseId: String)
 }

@@ -2,6 +2,8 @@ package com.example.trainings.data.repository
 
 import android.util.Log
 import com.example.core.ApiSettings
+import com.example.core.models.Exercise
+import com.example.core.models.FullExercise
 import com.example.database.TrainingRoomDatabase
 import com.example.trainings.data.mappers.TrainingMapper.toExercise
 import com.example.trainings.data.mappers.TrainingMapper.toExerciseDbo
@@ -9,11 +11,9 @@ import com.example.trainings.data.mappers.TrainingMapper.toExerciseDboList
 import com.example.trainings.data.mappers.TrainingMapper.toExerciseList
 import com.example.trainings.data.mappers.TrainingMapper.toExerciseListFromDbo
 import com.example.trainings.data.mappers.TrainingMapper.toFavoriteExerciseDbo
-import com.example.trainings.data.response.Exercise
-import com.example.trainings.data.response.FullExercise
-import com.example.trainings.data.response.FullExercise.Companion.toFullExercise
+import com.example.trainings.data.mappers.TrainingMapper.toFullExercise
 import com.example.trainings.data.response.NetworkService
-import com.example.trainings.domain.TrainingsRepository
+import com.example.core.repository.TrainingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -91,34 +91,35 @@ class TrainingsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getExerciseById(id: String): FullExercise {
-        try {
-            val cached = database.trainingDao().getExerciseById(id)
+        return withContext(Dispatchers.IO) {
+            try {
+                // 1. Пытаемся взять из кеша (БД)
+                val cached = database.trainingDao().getExerciseById(id)
 
-            if (cached != null) {
+                if (cached != null) {
+                    val isFav = database.trainingDao().isFavorite(id)
+                    return@withContext cached.toFullExercise(getExerciseImageUrl(id), isFav)
+                }
+
+                // 2. Если в кеше нет — идем в API (⚠️Дорогой ресурс⚠️)
+                val response = api.getExerciseById(id)
+                if (!response.isSuccessful) {
+                    throw Exception("Ошибка загрузки упражнения: ${response.code()}")
+                }
+
+                val body = response.body() ?: throw Exception("Пустой ответ от API")
+
+                // 3. Сохраняем в кеш, чтобы в следующий раз не идти в API
+                val dbo = body.toExerciseDbo()
+                database.trainingDao().insertExerciseCache(dbo)
+
                 val isFav = database.trainingDao().isFavorite(id)
-                return cached.toExercise()
-                    .toFullExercise(getExerciseImageUrl(id), isFav)
+                return@withContext body.toFullExercise(getExerciseImageUrl(id), isFav)
+
+            } catch (e: Exception) {
+                Log.e("REPOSITORY_ERROR", "getExerciseById failed for id=$id", e)
+                throw e
             }
-
-            val response = api.getExerciseById(id)
-            if (!response.isSuccessful) {
-                throw Exception("HTTP ${response.code()}")
-            }
-
-            val body = response.body()
-                ?: throw Exception("Empty response")
-
-            val dbo = body.toExerciseDbo()
-            database.trainingDao().insertExerciseCache(dbo)
-
-            val isFav = database.trainingDao().isFavorite(id)
-
-            return body.toExercise()
-                .toFullExercise(getExerciseImageUrl(id), isFav)
-
-        } catch (e: Exception) {
-            Log.e("DETAIL_ERROR", "getExerciseById failed", e)
-            throw e
         }
     }
 
@@ -126,11 +127,10 @@ class TrainingsRepositoryImpl @Inject constructor(
         return database.trainingDao().observeFavoriteExercises()
             .map { list ->
                 list.map { dbo ->
-                    dbo.toExercise()
-                        .toFullExercise(
-                            image = getExerciseImageUrl(dbo.id),
-                            isFavorite = true
-                        )
+                    dbo.toFullExercise(
+                        imageUrl = getExerciseImageUrl(dbo.id),
+                        isFavorite = true
+                    )
                 }
             }
     }

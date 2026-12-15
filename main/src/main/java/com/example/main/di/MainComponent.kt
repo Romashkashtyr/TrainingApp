@@ -16,16 +16,14 @@ import java.lang.IllegalStateException
 import javax.inject.Singleton
 
 @Singleton
-@Component(modules = [MainModule::class], dependencies = [CoreComponent::class, ExercisesProvider::class])
+@Component(modules = [MainModule::class], dependencies = [CoreComponent::class])
 interface MainComponent {
 
     @Component.Builder
     interface Builder {
         fun coreComponent(coreComponent: CoreComponent): Builder
 
-        fun exercisesProvider(
-            exercisesProvider: ExercisesProvider
-        ): Builder
+        fun mainModule(mainModule: MainModule): Builder
 
         fun build(): MainComponent
     }
@@ -57,7 +55,7 @@ interface MainComponent {
             if (instance == null) {
                 instance = DaggerMainComponent.builder()
                     .coreComponent(coreComponent)
-                    .exercisesProvider(exercisesProvider)
+                    .mainModule(MainModule(exercisesProvider))
                     .build()
             }
 

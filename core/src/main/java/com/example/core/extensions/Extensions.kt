@@ -12,9 +12,13 @@ import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 
 fun ImageView.loadExerciseImage(
-    url: GlideUrl,
+    url: GlideUrl?,
     progressBar: ProgressBar
 ) {
+    if (url == null) {
+        progressBar.visibility = View.GONE
+        return
+    }
     progressBar.visibility = View.VISIBLE
 
     Glide.with(this)

@@ -14,7 +14,7 @@ import com.example.core.models.Playlist
 import com.example.core.navigation.RouterHolder.router
 import com.example.core.navigation.Screen
 import com.example.trainings.R
-import com.example.trainings.data.response.FullExercise
+import com.example.core.models.FullExercise
 import com.example.trainings.databinding.ActivityTrainingsListBinding
 import com.example.trainings.di.TrainingComponent
 import com.example.trainings.ui.fragment_detail_training.ExerciseDetailFragment
@@ -163,6 +163,16 @@ class TrainingsListActivity : BaseActivity(), TrainingsView, ExerciseDetailFragm
 
     override fun onFavoriteChange(id: String, isFavorite: Boolean) {
         presenter.updateExercise(id, isFavorite)
+    }
+
+    override fun updateExerciseAddedState(exerciseId: String) {
+        val exercises = trainingAdapter.currentList.toMutableList()
+        val index = exercises.indexOfFirst { it.id == exerciseId }
+        if (index != -1) {
+            // No easy way to mark it in FullExercise without a field.
+            // But we can trigger a visual feedback.
+            trainingAdapter.notifyItemChanged(index, "ADDED")
+        }
     }
 
 

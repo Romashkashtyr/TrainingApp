@@ -10,6 +10,10 @@ import moxy.viewstate.strategy.AddToEndStrategy
 @StateStrategyType(value = AddToEndStrategy::class)
 interface WorkoutRunningView: BaseFragmentView {
 
+    fun showLoading()
+
+    fun stopLoading()
+
     fun showExercise(
         exercise: WorkoutExercise,
         position: Int,
@@ -25,4 +29,6 @@ interface WorkoutRunningView: BaseFragmentView {
     fun showError(
         message: String
     )
+
+    fun showRemoveExerciseButton(show: Boolean)
 }

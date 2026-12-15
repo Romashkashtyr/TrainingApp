@@ -23,4 +23,7 @@ interface WorkoutDao {
 
     @androidx.room.Update
     suspend fun updatePlaylist(playlist: PlaylistDb)
+
+    @Query("DELETE FROM playlists WHERE id = :id")
+    suspend fun deletePlaylist(id: Long)
 }
