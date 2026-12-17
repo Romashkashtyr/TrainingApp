@@ -55,6 +55,8 @@ class PlaylistPresenter @Inject constructor(
         launch {
             try {
                 deletePlaylistUseCase(playlistId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 onMainThread {
                     viewState.showToast(e.message ?: "Error deleting playlist")
