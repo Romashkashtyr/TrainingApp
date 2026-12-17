@@ -6,6 +6,7 @@ import com.example.core.models.WorkoutExercise
 import com.example.core.providers.ExercisesProvider
 import com.example.core.repository.PlaylistRepository
 import com.example.database.TrainingRoomDatabase
+import com.example.database.mapper.PlaylistMapper
 import com.example.database.models.main_modules.PlaylistDb
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -33,7 +34,7 @@ class PlaylistRepositoryImpl @Inject constructor(
             val allExercises = exercisesProvider.getExercises()
             database.workoutDao().observePlaylists().mapLatest {
                 it.map { db ->
-                    mapToDomain(db, allExercises)
+                    PlaylistMapper.mapToDomain(db, allExercises)
                 }
             }.collect {
                 emit(it)
@@ -43,7 +44,7 @@ class PlaylistRepositoryImpl @Inject constructor(
 
     override suspend fun getPlaylistById(id: Long): Playlist? {
         val allExercises = exercisesProvider.getExercises()
-        return database.workoutDao().getPlaylistById(id)?.let { mapToDomain(it, allExercises) }
+        return database.workoutDao().getPlaylistById(id)?.let { PlaylistMapper.mapToDomain(it, allExercises) }
     }
 
     override suspend fun addExerciseToPlaylist(playlistId: Long, exerciseId: String) {
@@ -66,24 +67,5 @@ class PlaylistRepositoryImpl @Inject constructor(
 
     override suspend fun deletePlaylist(playlistId: Long) {
         database.workoutDao().deletePlaylist(playlistId)
-    }
-
-    private fun mapToDomain(db: PlaylistDb, allExercises: List<ExerciseInfo>): Playlist {
-        val playlistExercises = db.exerciseIds.mapNotNull { id ->
-            allExercises.find { it.id == id }?.let {
-                WorkoutExercise(
-                    exerciseId = it.id,
-                    exerciseName = it.name,
-                    description = it.description,
-                    imageUrl = it.imageUrl,
-                    durationSeconds = 30
-                )
-            }
-        }
-        return Playlist(
-            id = db.id,
-            name = db.name,
-            exercises = playlistExercises
-        )
     }
 }
